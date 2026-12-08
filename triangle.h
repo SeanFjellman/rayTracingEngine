@@ -9,17 +9,34 @@
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
+#include <cmath>
 
 //
 
 class triangle : public hittable {
     public:
+        //     triangle(const point3& pointA, const point3& pointB, const point3& pointC, std::shared_ptr<material> mat)
+        //  : a(pointA), b(pointB), c(pointC), mat(mat){}
 
         triangle(const point3& pointA, const point3& pointB, const point3& pointC, std::shared_ptr<material> mat)
-         : a(pointA), b(pointB), c(pointC), mat(mat){}
+         : a(pointA), b(pointB), c(pointC), mat(mat){
+            point3 min(
+                std::fmin(std::fmin(a.x(), b.x()), c.x()),
+                std::fmin(std::fmin(a.y(), b.y()), c.y()),
+                std::fmin(std::fmin(a.z(), b.z()),c.z())
+            );
+
+            point3 max(
+                std::fmax(std::fmax(a.x(), b.x()),c.x()),
+                std::fmax(std::fmax(a.y(), b.y()),c.y()),
+                std::fmax(std::fmax(a.z(), b.z()),c.z())
+            );
+            bbox = aabb(min,max);
+
+         }
 
 
-        
+
         
 
         // void setNormal(hit_record& rec){
@@ -97,7 +114,7 @@ class triangle : public hittable {
             bool BtestVecMatches = dot(BTestVec, NormalizedFlatPlane) > 0.f;
             bool CtestVecMatches = dot(CTestVec, NormalizedFlatPlane) > 0.f;
 
-            bool hitTriangle = AtestVecMatches && BtestVecMatches & CtestVecMatches;
+            bool hitTriangle = AtestVecMatches && BtestVecMatches && CtestVecMatches;
 
             // rec.t = null;
             // rec.p = r.at(double t);
@@ -119,12 +136,13 @@ class triangle : public hittable {
             return hitTriangle;
         }
 
-
+        aabb bounding_box() const override { return bbox; }
 
     private:
         vec3 a,b,c;
         shared_ptr<material> mat;
         // hit_record& forMain = form;
+        aabb bbox;
 };
 
 

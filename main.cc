@@ -4,12 +4,14 @@
 #include "color.h"
 #include "ray.h"
 #include "rtweekend.h"
+#include "bvh.h"
 #include "camera.h"
 #include "hittable.h"
 #include "hittable_list.h"
 #include "material.h"
 #include "sphere.h"
 #include "triangle.h"
+#include "texture.h"
 #include <memory>
 //#include "vec3.h"
 
@@ -130,40 +132,18 @@ int main() {
     // world.add(make_shared<sphere> (point3(0,-100.5,-1), 100));
     // world.add(make_shared<sphere> (point3(-1,0,2),0.5));
 
-    auto material_ground = make_shared<lambertian>(color(0.8, 0.8, 0.0));
-    auto material_center = make_shared<lambertian>(color(0.1, 0.2, 0.5));
     // auto material_left   = make_shared<metal>(color(0.8, 0.8, 0.8));
     // auto material_right  = make_shared<metal>(color(0.8, 0.6, 0.2));
 
     //dielectric glass material
+
+    //dielectric glass material
     // auto material_left = make_shared<dielectric>(1.0 / 1.33);
-    auto material_left = make_shared<dielectric>(1.5);
-    auto material_bubble = make_shared<dielectric>(1.00 / 1.50);
 
-
-    
     //fuzzy materaial
     //auto material_left   = make_shared<metal>(color(0.8, 0.8, 0.8), 0.3);
-    auto material_right  = make_shared<metal>(color(0.8, 0.6, 0.2), 1.0);
+    //auto center2 = center + vec3(0, random_double(0,.5), 0);
 
-    //Material for a triangle
-    auto material_triangle = make_shared<lambertian>(color(1.0, 0.2, 0.2));
-
-    world.add(make_shared<sphere>(point3( 0.0, -100.5, -1.0), 100.0, material_ground));
-    world.add(make_shared<sphere>(point3( 0.0,    0.0, -1.2),   0.5, material_center));
-    world.add(make_shared<sphere>(point3(-1.0,    0.0, -1.0),   0.5, material_left));
-    world.add(make_shared<sphere>(point3(-1.0,    0.0, -1.0), 0.4, material_bubble));
-    world.add(make_shared<sphere>(point3( 1.0,    0.0, -1.0),   0.5, material_right));
-    world.add(make_shared<triangle>(
-        point3(-1.0, 1.0, -5),
-        point3(-1.0, -1.0, -5), 
-        point3(1.0, -1.0,-5), material_triangle));
-
-    // auto newCenter = center2 + vec3(0, random_double(0,.5), 0);
-    // world.add(make_shared<sphere>(newCenter, center2, 0.2, ));
-
-
-    
     /* 
     world.add(make_shared<triangle> (
      point3(-1.0, 1.0, 4.0),
@@ -178,6 +158,77 @@ int main() {
 
     // world.add(make_shared<sphere>(point3(-R, 0, -1), R, materialleft));
     // world.add(make_shared<sphere>(point3( R, 0, -1), R, materialright));
+
+
+
+
+    //BELOW IS CODE THAT I ACTUALLY USE
+
+
+    auto checker = make_shared<checker_texture>(0.32, color(.2, .3, .1), color(.9, .9, .9));
+    world.add(make_shared<sphere>(point3(0,-1000,0), 1000, make_shared<lambertian>(checker)));
+
+    auto material2 = make_shared<lambertian>(color(0.4, 0.2, 0.1));
+    world.add(make_shared<sphere>(point3(-4, 1, 0), 1.0, material2));
+
+    auto material3 = make_shared<metal>(color(0.7, 0.6, 0.5), 0.0);
+    world.add(make_shared<sphere>(point3(4, 1, 0), 1.0, material3));
+
+    world = hittable_list(make_shared<bvh_node>(world));
+
+
+
+
+
+
+
+
+
+
+
+
+
+    auto material_ground = make_shared<lambertian>(color(0.8, 0.8, 0.0));
+    auto material_center = make_shared<lambertian>(color(0.1, 0.2, 0.5));
+
+
+    //dielectric glass material
+    auto material_left = make_shared<dielectric>(1.5);
+    auto material_bubble = make_shared<dielectric>(1.00 / 1.50);
+
+
+    
+    //fuzzy materaial
+    auto material_right  = make_shared<metal>(color(0.8, 0.6, 0.2), 1.0);
+
+    //Material for a triangle
+    auto material_triangle = make_shared<lambertian>(color(1.0, 0.2, 0.2));
+
+    //Center, Radius, Material
+
+    //world.add(make_shared<sphere>(point3( 0.0, -100.5, 2), 100.0, material_ground));
+    world.add(make_shared<sphere>(point3( 0.0,    1.0, 2.0),   0.5, material_center));
+    world.add(make_shared<sphere>(point3(-1.0,    1.0, 2.0),   0.5, material_left));
+    world.add(make_shared<sphere>(point3(-1.0,    1.0, 2.0), 0.4, material_bubble));
+    world.add(make_shared<sphere>(point3( 1.0,    1.0, 2.0),   0.5, material_right));
+    world.add(make_shared<triangle>(
+        point3(-1.0, 1.0, -5),
+        point3(-1.0, -1.0, -5), 
+        point3(1.0, -1.0,-5), material_triangle));
+
+
+
+
+    
+
+    // point3 center(0, -0.15, 2);
+    // point3 center2(0, 0.15, 2);
+    // auto sphere_material = make_shared<lambertian>(color(0.1, 0.1, 0.1));
+
+    // world.add(make_shared<sphere>(center, center2, 0.2, sphere_material));
+
+
+
     camera cam;
 
     cam.aspect_ratio = 16.0 / 9.0;
@@ -186,9 +237,14 @@ int main() {
     cam.max_depth = 50;
 
     //Camera position
-    cam.vfov = 40;
-    cam.lookfrom = point3(0,0,1);
-    cam.lookat   = point3(0,0,-3.1);
+    cam.vfov = 80;
+    //Previous settings
+    // cam.lookfrom = point3(0,0,4);
+    // cam.lookat   = point3(0,0,-3.1);
+
+    //Raising camera
+    cam.lookfrom = point3(0,2,5);
+    cam.lookat = point3(0,0,0);
     cam.vup      = vec3(0,1,0);
     cam.defocus_angle = 0; //Aperature
     cam.focus_dist    = 3.4;

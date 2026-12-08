@@ -84,7 +84,7 @@ class camera {
         center = lookfrom;
 
 
-        center = point3(0, 0, 5);
+        //center = point3(0, 0, 5);
 
         // Determine viewport dimensions.
         //auto focal_length = (lookfrom - lookat).length();
