@@ -1,3 +1,5 @@
+#define TINYOBJLOADER_IMPLEMENTATION
+#include "tiny_obj_loader.h"
 //#include "color.h"
 //#include "ray.h"
 //#include "vec3.h"
@@ -686,6 +688,13 @@ void final_scene(int image_width, int samples_per_pixel, int max_depth) {
         boxes2.add(make_shared<sphere>(point3::random(0,165), 10, white));
     }
 
+        world.add(make_shared<triangle>(
+        point3(40.0, 420.0, 120.0),
+        point3(40.0, 220.0, 120.0), 
+        point3(200.0, 220.0,120.0), emat));
+
+
+
     world.add(make_shared<translate>(
         make_shared<rotate_y>(
             make_shared<bvh_node>(boxes2), 15),
@@ -712,7 +721,7 @@ void final_scene(int image_width, int samples_per_pixel, int max_depth) {
 }
 
 int main() {
-    switch (10) {
+    switch (11) {
         case 1: bouncing_spheres();  break;
         case 2: checkered_spheres(); break;
         case 3: earth(); break;
@@ -724,6 +733,6 @@ int main() {
         //Width, Sample, Max Depth
         case 9:  final_scene(800, 10000, 40); break;
         case 10: earthTriangle(); break;
-        default: final_scene(400,   250,  4); break;
+        case 11: final_scene(400,   250,  4); break;
     }
 }
