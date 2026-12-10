@@ -3,6 +3,7 @@
 
 class perlin {
   public:
+
     perlin() {
         for (int i = 0; i < point_count; i++) {
             // randfloat[i] = random_double();

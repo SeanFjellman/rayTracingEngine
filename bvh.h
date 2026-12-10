@@ -2,6 +2,7 @@
 #define BVH_H
 
 #include <algorithm>
+#include "rtweekend.h"
 #include "aabb.h"
 #include "hittable.h"
 #include "hittable_list.h"

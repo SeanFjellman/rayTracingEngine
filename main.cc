@@ -24,6 +24,22 @@
 // #include <memory>
 //#include <iostream>
 
+// inline double random_double() {
+//     static std::uniform_real_distribution<double> distribution(0.0, 1.0);
+//     static std::mt19937 generator;
+//     return distribution(generator);
+// }
+
+// // inline double random_double(double min, double max) {
+// //     // Returns a random real in [min,max).
+// //     return min + (max-min)*random_double();
+// // }
+
+// inline int random_int(int min, int max) {
+//     // Returns a random integer in [min,max].
+//     return int(random_double(min, max+1));
+// }
+
 
 //Takes in center of the sphere, the radius, and the ray. And returns true of there is a hit
 
@@ -340,7 +356,7 @@ int bouncing_spheres() {
 
 //     system("xdg-open image.ppm &");
 
-    
+    return 0;
 }
 
 void checkered_spheres() {
@@ -390,6 +406,40 @@ void earth() {
     cam.defocus_angle = 0;
 
     cam.render(hittable_list(globe));
+}
+
+void earthTriangle() {
+    hittable_list world;
+    auto earth_texture = make_shared<image_texture>("earthmap.jpg");
+    auto earth_surface = make_shared<lambertian>(earth_texture);
+    // auto triangle = make_shared<triangle>(
+    //     point3(-1.0, 1.0, -5),
+    //     point3(-1.0, -1.0, -5), 
+    //     point3(1.0, -1.0,-5), earth_surface);
+
+
+    world.add(make_shared<triangle>(
+        point3(-1.0, 1.0, -5),
+        point3(-1.0, -1.0, -5), 
+        point3(1.0, -1.0,-5), earth_surface));
+
+    camera cam;
+
+    cam.aspect_ratio      = 16.0 / 9.0;
+    cam.image_width       = 400;
+    cam.samples_per_pixel = 100;
+    cam.max_depth         = 50;
+    cam.background        = color(0.70, 0.80, 1.00);
+
+    cam.vfov     = 40;
+    cam.lookfrom = point3(0,2,5);
+    cam.lookat   = point3(0,0,0);
+    cam.vup      = vec3(0,1,0);
+
+    cam.defocus_angle = 3.4;
+
+    // cam.render(hittable_list(triangle));
+    cam.render(world);
 }
 
 void perlin_spheres() {
@@ -662,7 +712,7 @@ void final_scene(int image_width, int samples_per_pixel, int max_depth) {
 }
 
 int main() {
-    switch (9) {
+    switch (10) {
         case 1: bouncing_spheres();  break;
         case 2: checkered_spheres(); break;
         case 3: earth(); break;
@@ -673,6 +723,7 @@ int main() {
         case 8: cornell_smoke(); break;
         //Width, Sample, Max Depth
         case 9:  final_scene(800, 10000, 40); break;
+        case 10: earthTriangle(); break;
         default: final_scene(400,   250,  4); break;
     }
 }

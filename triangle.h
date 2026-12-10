@@ -18,8 +18,15 @@ class triangle : public hittable {
         //     triangle(const point3& pointA, const point3& pointB, const point3& pointC, std::shared_ptr<material> mat)
         //  : a(pointA), b(pointB), c(pointC), mat(mat){}
 
-        triangle(const point3& pointA, const point3& pointB, const point3& pointC, std::shared_ptr<material> mat)
-         : a(pointA), b(pointB), c(pointC), mat(mat){
+        triangle(const point3& pointA, const point3& pointB, const point3& pointC, std::shared_ptr<material> mat,
+            const vec3 uv0 = vec3{0,0,0},
+            const vec3 uv1 = vec3{1,0,0},
+            const vec3 uv2 = vec3{0,1,0}
+
+            )
+         : a(pointA), b(pointB), c(pointC), mat(mat), uv0(uv0), uv1(uv1), uv2(uv2)
+
+         {
             point3 min(
                 std::fmin(std::fmin(a.x(), b.x()), c.x()),
                 std::fmin(std::fmin(a.y(), b.y()), c.y()),
@@ -83,13 +90,23 @@ class triangle : public hittable {
 
             float ndot = dot(NormalizedFlatPlane, r.direction());
 
-            //Added another check
-            if(abs(ndot) < 0.0001f || abs(ndot) > ray_t.max){
+
+            if(std::fabs(ndot) < 1e-8){
                 return false;
             }
 
+            // //Added another check
+            // if(abs(ndot) < 0.0001f || abs(ndot) > ray_t.max){
+            //     return false;
+            // }
+
+
             float n_dot_ps = dot(NormalizedFlatPlane,a - r.origin());
             earyT = n_dot_ps / ndot;
+
+            if(!ray_t.surrounds(earyT)){
+                return false;
+            }
 
             vec3 pointPlan = r.origin() + earyT * r.direction(); //The point on the plane the ray hits
             //Now need to check whether it is in the triangle
@@ -121,12 +138,34 @@ class triangle : public hittable {
             // rec.normal = ()
 
             if(hitTriangle == true){
+                //Cross(C-B, P-B)
+                //Cross(BtoC,BtoPoint);
+                //Where BtoC is: vec3 BtoC = c - b;
+                //P-B is: vec3 BtoPoint = pointPlan - b;
+                double alpha = BTestVec.length() / triFlatCross.length();
+
+
+
+                //Cross(A-C, P-C)
+                //Cross(CtoA,CtoPoint);
+                double beta = CTestVec.length() / triFlatCross.length();
+                //Cross(B-A, P-A)
+                double gamma = ATestVec.length() / triFlatCross.length();
+                //std::cout << triFlatCross.length();
+
                 rec.t = earyT;
                 rec.p = pointPlan;
                 // vec3 outwardNormal = normalize(NormalizedFlatPlane);
                 rec.set_face_normal(r, NormalizedFlatPlane);
                 rec.mat = mat;
+                //Alpha, Beta, Gamma, uv0, uv1, uv2, u , v
+                get_triangle_uv(alpha,beta, gamma, uv0,uv1,uv2, rec.u, rec.v);
                 //setNormal(rec);
+                if((rec.u > 1) || (rec.v > 1) || (rec.u < 0) || (rec.v < 0)){
+                    std::clog << "u: " << rec.u << " v: " << rec.v << "\n";
+                }
+                
+                return true;
                 
             }   
 
@@ -134,6 +173,7 @@ class triangle : public hittable {
             // std::cout << hitTriangle;
 
             return hitTriangle;
+
         }
 
         aabb bounding_box() const override { return bbox; }
@@ -141,8 +181,27 @@ class triangle : public hittable {
     private:
         vec3 a,b,c;
         shared_ptr<material> mat;
+        vec3 uv0,uv1,uv2;
         // hit_record& forMain = form;
         aabb bbox;
+
+
+        //P = uA + vB + wC
+        // A = v1, B = v2, C = 
+        static void get_triangle_uv(double alpha, double beta, double gamma,
+        const vec3 uv0, const vec3 uv1, const vec3 uv2,
+         double& u, double& v) {
+
+        //u is width
+        //v is height
+
+        // u = phi / (2*pi);
+        // v = theta / pi;
+
+        u = alpha*uv0.x() + beta*uv1.x() + gamma*uv2.x();
+        v = alpha*uv0.y() + beta*uv1.y() + gamma*uv2.y();
+        // return color(rec.u, rec.v, 0.0);
+    }
 };
 
 

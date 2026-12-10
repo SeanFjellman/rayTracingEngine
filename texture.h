@@ -69,6 +69,7 @@ class image_texture : public texture {
 
         auto color_scale = 1.0 / 255.0;
         return color(color_scale*pixel[0], color_scale*pixel[1], color_scale*pixel[2]);
+        //return color(u, v, 0);
     }
 
   private:
