@@ -25,15 +25,12 @@ else
 end
 
 # Compile ray tracer
-g++ -O3 main.cc -o raytracer
-or exit 1
+g++ -O3 -fopenmp main.cc -o raytracer || exit 1
 
 # Generate new PPM image
-./raytracer
-or exit 1
+./raytracer ||exit 1
 
 # Convert PPM to PNG
-python3 convertImage.py
-or exit 1
+python3 convertImage.py || exit 1
 
 echo "New image.png generated successfully!"

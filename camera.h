@@ -8,6 +8,7 @@
 #include <memory>
 
 #include "color.h"
+#include <omp.h>
 
 
 
@@ -39,12 +40,15 @@ class camera {
         initialize();
 
          std::ofstream out("image.ppm");
+         std::vector<color> framebuffer(image_width * image_height);
+         int scanlines_remaining = image_height;
 
-        out << "P3\n" << image_width << ' ' << image_height << "\n255\n";
 
-       
+        //out << "P3\n" << image_width << ' ' << image_height << "\n255\n";
+        omp_set_num_threads(12);
+       #pragma omp parallel for //schedule(dynamic, 1)
         for (int j = 0; j < image_height; j++) {
-            std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
+            //std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
             for (int i = 0; i < image_width; i++) {
                 color pixel_color(0,0,0);
                 for (int sample = 0; sample < samples_per_pixel; sample++) {
@@ -52,12 +56,24 @@ class camera {
                     //pixel_color += ray_color(r, world);
                     pixel_color += ray_color(r, max_depth, world);
                 }
-                write_color(out, pixel_samples_scale * pixel_color);
+                //write_color(out, pixel_samples_scale * pixel_color);
+                framebuffer[j * image_width + i] = pixel_samples_scale * pixel_color;
+            }
+            #pragma omp critical
+            {
+                scanlines_remaining--;
+                std::clog <<  "\nRemaining Lines:" << scanlines_remaining;
             }
         }
 
+
+
         std::clog << "\rDone.                 \n";
-        //
+        
+        out << "P3\n" << image_width << ' ' << image_height << "\n255\n";
+        for(const auto& pixel : framebuffer){
+            write_color(out, pixel);
+        }
 
         out.close();
         system("xdg-open image.ppm &");
