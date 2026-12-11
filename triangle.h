@@ -205,6 +205,8 @@ class triangle : public hittable {
 };
 
 
+
+
     
 
 #endif

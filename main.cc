@@ -1,5 +1,5 @@
-// #define TINYOBJLOADER_IMPLEMENTATION
-// #include "tiny_obj_loader.h"
+#define TINYOBJLOADER_IMPLEMENTATION
+#include "tiny_obj_loader.h"
 //#include "color.h"
 //#include "ray.h"
 //#include "vec3.h"
@@ -18,7 +18,7 @@
 #include "texture.h"
 #include <memory>
 //#include "vec3.h"
-
+#include "objloader.h"
 
 // #include <climits>
 // #include <fstream>
@@ -421,24 +421,25 @@ void earthTriangle() {
 
 
     world.add(make_shared<triangle>(
-        point3(-1.0, 1.0, -5),
-        point3(-1.0, -1.0, -5), 
-        point3(1.0, -1.0,-5), earth_surface));
+        point3(-1.0, 1.0, 0),
+        point3(-1.0, -1.0, 0), 
+        point3(1.0, -1.0,0), earth_surface));
 
     camera cam;
 
     cam.aspect_ratio      = 16.0 / 9.0;
-    cam.image_width       = 400;
-    cam.samples_per_pixel = 100;
+    cam.image_width       = 800;
+    cam.samples_per_pixel = 1000;
     cam.max_depth         = 50;
+    //cam.background        = color(0.12,0.12,0.12);
     cam.background        = color(0.70, 0.80, 1.00);
 
-    cam.vfov     = 40;
-    cam.lookfrom = point3(0,2,5);
+    cam.vfov     = 30;
+    cam.lookfrom = point3(0,0,4);
     cam.lookat   = point3(0,0,0);
     cam.vup      = vec3(0,1,0);
 
-    cam.defocus_angle = 3.4;
+    cam.defocus_angle = 0;
 
     // cam.render(hittable_list(triangle));
     cam.render(world);
@@ -720,8 +721,34 @@ void final_scene(int image_width, int samples_per_pixel, int max_depth) {
     cam.render(world);
 }
 
+void testLoader(){
+
+    auto light = make_shared<diffuse_light>(color(7, 7, 7));
+    auto green = make_shared<diffuse_light>(color(0, 4, 0));
+    hittable_list world =TestLoadObj("T-Rex.obj", green);
+    world = hittable_list(make_shared<bvh_node>(world));
+    std::cerr << "Objects in world: " << world.objects.size() << "\n";
+
+
+    camera cam;
+
+    cam.aspect_ratio      = 1.0;
+    cam.image_width       = 200;
+    cam.samples_per_pixel = 60;
+    cam.max_depth         = 50;
+    cam.background        = color(0, 0, 0);
+    cam.vfov     = 40;
+    cam.lookfrom = point3(200, 100, 100);
+    cam.lookat   = point3(100, 100, 10);
+    cam.vup      = vec3(0,0,1);
+
+    cam.defocus_angle = 0;
+
+    cam.render(world);
+}
+
 int main() {
-    switch (9) {
+    switch (12){
         case 1: bouncing_spheres();  break;
         case 2: checkered_spheres(); break;
         case 3: earth(); break;
@@ -734,5 +761,6 @@ int main() {
         case 9:  final_scene(800, 10000, 40); break;
         case 10: earthTriangle(); break;
         case 11: final_scene(400,   250,  4); break;
+        case 12: testLoader(); break;
     }
 }
