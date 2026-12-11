@@ -723,24 +723,52 @@ void final_scene(int image_width, int samples_per_pixel, int max_depth) {
 
 void testLoader(){
 
-    auto light = make_shared<diffuse_light>(color(7, 7, 7));
+    //auto light = make_shared<diffuse_light>(color(7, 7, 7));
     auto green = make_shared<diffuse_light>(color(0, 4, 0));
-    hittable_list world =TestLoadObj("T-Rex.obj", green);
+    auto brown = make_shared<lambertian>(
+    color(0.55, 0.28, 0.12));
+
+    auto glass = make_shared<dielectric>(1.5);
+
+    auto floor = make_shared<lambertian>(
+        color(0.75, 0.65, 0.50)
+    );
+
+    auto light = make_shared<diffuse_light>(
+        color(4, 7, 15)
+    );
+    //hittable_list world =TestLoadObj("T-Rex.obj", green);
+    hittable_list world =TestLoadObj("teddyBear.obj", glass);
     world = hittable_list(make_shared<bvh_node>(world));
     std::cerr << "Objects in world: " << world.objects.size() << "\n";
 
+    world.add(make_shared<quad>(
+        point3(-50, -20, 50),
+        vec3(100, 0, 0),
+        vec3(0, 0, -100),
+        floor
+    ));
+
+    // Overhead light
+    world.add(make_shared<quad>(
+        point3(-25, 30, -10),
+        vec3(30, 0, 0),
+        vec3(0, 0, 30),
+        light
+    ));
 
     camera cam;
 
     cam.aspect_ratio      = 1.0;
-    cam.image_width       = 200;
-    cam.samples_per_pixel = 60;
+    cam.image_width       = 800;
+    cam.samples_per_pixel = 4000;
     cam.max_depth         = 50;
-    cam.background        = color(0, 0, 0);
+    //cam.background        = color(0, 0, 0);
+    cam.background = color(0.0, 0.0, 0.0);
     cam.vfov     = 40;
-    cam.lookfrom = point3(200, 100, 100);
-    cam.lookat   = point3(100, 100, 10);
-    cam.vup      = vec3(0,0,1);
+    cam.lookfrom = point3(0,  0, 75);
+    cam.lookat   = point3(0, 0, 0);
+    cam.vup      = vec3(0,1,0);
 
     cam.defocus_angle = 0;
 
