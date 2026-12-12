@@ -894,8 +894,8 @@ void testLoader(){
     camera cam;
 
     cam.aspect_ratio      = 1.0;
-    cam.image_width       = 800;
-    cam.samples_per_pixel = 1000;
+    cam.image_width       = 1600;
+    cam.samples_per_pixel = 2000;
     cam.max_depth         = 50;
     //cam.background        = color(0, 0, 0);
     cam.background = color(0.30, 0.50, 0.80);
