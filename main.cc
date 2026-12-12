@@ -724,24 +724,51 @@ void final_scene(int image_width, int samples_per_pixel, int max_depth) {
 void testLoader(){
 
     //auto light = make_shared<diffuse_light>(color(7, 7, 7));
-    auto green = make_shared<diffuse_light>(color(0, 4, 0));
-    auto brown = make_shared<lambertian>(
-    color(0.55, 0.28, 0.12));
+    // auto green = make_shared<diffuse_light>(color(0, 4, 0));
+    // auto brown = make_shared<lambertian>(
+    // color(0.55, 0.28, 0.12));
+
+    auto chess = make_shared<checker_texture>(
+        5.0, 
+        color(0.03, 0.24,0.27),
+        color(0.9, 0.9,0.9) 
+    );
+    auto perlin = make_shared<noise_texture>(4.0);
+    auto finalPerlin = make_shared<lambertian>(perlin);
 
     auto glass = make_shared<dielectric>(1.5);
 
-    auto floor = make_shared<lambertian>(
-        color(0.75, 0.65, 0.50)
-    );
+    auto floor = make_shared<lambertian>(chess);
+
+    auto pinkLight = make_shared<diffuse_light>(color(1.0,0.25,0.45) * 2.0);
+
+
+ 
 
     auto light = make_shared<diffuse_light>(
-        color(4, 7, 15)
+        //color(4, 7, 15)
+        color(8,8,8)
     );
+
+    //Teddy
     //hittable_list world =TestLoadObj("T-Rex.obj", green);
     hittable_list world =TestLoadObj("teddyBear.obj", glass);
     world = hittable_list(make_shared<bvh_node>(world));
     std::cerr << "Objects in world: " << world.objects.size() << "\n";
 
+    // world.add(make_shared<quad>(
+    //     point3(-12, -15, -25),
+    //     vec3(24, 0, 0),
+    //     vec3(0, 30, 0),
+    //     pinkLight
+    // ));
+
+    //perlin noiseball
+    world.add(make_shared<sphere>(
+        point3(-21,-2,0), 4, finalPerlin
+    ));
+
+    //floor
     world.add(make_shared<quad>(
         point3(-50, -20, 50),
         vec3(100, 0, 0),
@@ -749,22 +776,129 @@ void testLoader(){
         floor
     ));
 
-    // Overhead light
+     // Overhead light
     world.add(make_shared<quad>(
         point3(-25, 30, -10),
         vec3(30, 0, 0),
         vec3(0, 0, 30),
-        light
+        pinkLight
     ));
+
+    auto cool = make_shared<diffuse_light>(
+        color(0.85,0.90,1.0) * 2.0
+    );
+
+    auto warm = make_shared<diffuse_light>(
+        color(1.0, 0.65,0.35) * 5.0
+    );
+
+    auto fill = make_shared<diffuse_light>(
+        color(3,3,3)
+    );
+
+    auto neutral = make_shared<diffuse_light>(
+        color(1.0,0.95,0.85)*2.0
+    );
+
+    auto warmLight = make_shared<quad>(
+        point3(-45, -10, 35),
+        vec3(20, 0, 20),
+        vec3(0, 45, 0),
+        warm
+    );
+
+    auto coolLight = make_shared<quad>(
+        point3(-25, 45, -15),
+        vec3(50, 0, 0),
+        vec3(0, 0, 40),
+        cool
+    );
+    // world.add(warmLight);
+    // world.add(coolLight);
+
+    auto mainLight = make_shared<quad>(
+        point3(-40, -30, 90),
+        vec3(80, 0, 0),
+        vec3(0, 80, 0),
+        fill
+    );
+
+    world.add(mainLight);
+
+    auto orange = make_shared<lambertian>(
+        color(1.0,0.35,0.05)
+    );
+
+    //motion blur
+    world.add(make_shared<sphere>(
+        point3(-19,-12,0),
+        point3(-16,-12,0),
+        3.0,
+        orange
+    ));
+
+    auto smoke = make_shared<sphere>(
+        point3(22, 3, 0), 4, glass
+    );
+
+    world.add(make_shared<constant_medium>(
+        smoke,
+        0.4,
+        color(0.65,0.3,0.9)
+    ));
+
+    // Overhead light
+    // world.add(make_shared<quad>(
+        // point3(-25, 30, -10),
+        // vec3(30, 0, 0),
+        // vec3(0, 0, 30),
+        // light
+    // ));
+
+    
+
+
+    //Earth     
+    auto earth_texture = make_shared<image_texture>("earthmap.jpg");
+    auto earth_surface = make_shared<lambertian>(earth_texture);
+    auto globe = make_shared<sphere>(point3(-25,15,-10), 10, earth_surface);
+    world.add(globe);
+   
+
+
+    //Flower triangle
+    auto flower_texture = make_shared<image_texture>("flower.jpg");
+    auto flower_surface = make_shared<diffuse_light>(flower_texture);
+
+
+
+    world.add(make_shared<triangle>(
+        point3(12, -10, 5),
+        point3(12, -22, 5), 
+        point3(24, -22,5), 
+        flower_surface));
+
+    //Metal
+    auto emerald = make_shared<metal>(
+        color(0.3137, 0.7843, 0.4706),0.05
+    );
+
+    auto coolerCirlce = make_shared<sphere>(
+        point3(19,17,0), 7, emerald
+    );
+
+    world.add(coolerCirlce);
+
+
 
     camera cam;
 
     cam.aspect_ratio      = 1.0;
     cam.image_width       = 800;
-    cam.samples_per_pixel = 4000;
+    cam.samples_per_pixel = 1000;
     cam.max_depth         = 50;
     //cam.background        = color(0, 0, 0);
-    cam.background = color(0.0, 0.0, 0.0);
+    cam.background = color(0.30, 0.50, 0.80);
     cam.vfov     = 40;
     cam.lookfrom = point3(0,  0, 75);
     cam.lookat   = point3(0, 0, 0);
